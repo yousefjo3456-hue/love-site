@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You ❤️</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: #ff1a75;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+    /* زرار البداية Click Here */
+    #start-screen {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+    }
+    #music-btn {
+      background: #ff1a75;
+      color: white;
+      border: none;
+      padding: 15px 35px;
+      font-size: 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      box-shadow: 0 0 25px #ff1a75;
+      animation: pulse 1.5s infinite;
+    }
+    /* شاشة العد التنازلي رقم رقم */
+    #countdown-box {
+      position: relative;
+      z-index: 5;
+      display: none;
+      font-size: 130px;
+      font-weight: bold;
+      color: #ff3385;
+      text-shadow: 0 0 30px #ff0066;
+      animation: pulse 1s infinite;
+    }
+    /* شاشة قلب الأرقام (0 و 1) */
+    #matrix-heart-box {
+      position: relative;
+      z-index: 5;
+      display: none;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+    .ascii-heart {
+      font-size: 22px;
+      line-height: 22px;
+      font-weight: bold;
+      color: #ff3385;
+      text-shadow: 0 0 15px #ff0066, 0 0 30px #ff1a75;
+      animation: heartbeat 1.2s infinite;
+      user-select: none;
+      direction: ltr;
+    }
+    /* حاوية الصور وشكل القلب والرسالة في النص */
+    #container {
+      position: relative;
+      z-index: 2;
+      display: none;
+      width: 380px;
+      height: 380px;
+      animation: fadeIn 2s ease-in-out;
+    }
+    .heart-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 6px;
+      animation: heartbeat 1.5s infinite;
+    }
+    /* ظهور الصور ببطء ورا بعض براحتها */
+    .heart-grid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #ff3385;
+      box-shadow: 0 0 12px rgba(255, 51, 133, 0.7);
+      opacity: 0;
+      transform: scale(0);
+      animation: popIn 1s forwards;
+    }
+
+    /* توزيع الصور وتأخير زمني هادئ بالتدريج */
+    .p1 { grid-column: 2; grid-row: 1; animation-delay: 0.4s !important; }
+    .p2 { grid-column: 4; grid-row: 1; animation-delay: 0.8s !important; }
+    .p3 { grid-column: 1; grid-row: 2; animation-delay: 1.2s !important; }
+    .p4 { grid-column: 2; grid-row: 2; animation-delay: 1.6s !important; }
+    .p5 { grid-column: 3; grid-row: 2; animation-delay: 2.0s !important; }
+    .p6 { grid-column: 4; grid-row: 2; animation-delay: 2.4s !important; }
+    .p7 { grid-column: 5; grid-row: 2; animation-delay: 2.8s !important; }
+    .p8 { grid-column: 2; grid-row: 3; animation-delay: 3.2s !important; }
+    .p9 { grid-column: 3; grid-row: 3; animation-delay: 3.6s !important; }
+    .p10 { grid-column: 4; grid-row: 3; animation-delay: 4.0s !important; }
+    .p11 { grid-column: 3; grid-row: 4; animation-delay: 4.4s !important; }
+
+    /* الكلام ف نص قلب الصور بالضبط - خط ثقيل ومايل */
+    .center-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      width: 78%;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.88);
+      padding: 12px 15px;
+      border-radius: 15px;
+      border: 1px solid #ff3385;
+      box-shadow: 0 0 20px rgba(255, 51, 133, 0.6);
+      opacity: 0;
+      animation: fadeInMessage 1.5s ease-in-out 4.8s forwards;
+    }
+    .center-message p {
+      color: #ffb3d1;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-weight: bold;      /* خط ثقيل */
+      font-style: italic;     /* خط مايل */
+      text-shadow: 0 0 8px #ff1a75;
+    }
+
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @keyframes fadeInMessage {
+      to { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.06); }
+      50% { transform: scale(0.97); }
+      75% { transform: scale(1.08); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" loop>
+    <source src="love-me.mp3" type="audio/mpeg">
+  </audio>
+
+  <canvas id="matrix"></canvas>
+
+  <!-- زرار البداية -->
+  <div id="start-screen">
+    <button id="music-btn">Click Here ❤️</button>
+  </div>
+
+  <!-- عداد الأرقام (3.. 2.. 1..) -->
+  <div id="countdown-box">3</div>
+
+  <!-- قلب الأرقام 0 و 1 -->
+  <div id="matrix-heart-box">
+    <pre class="ascii-heart">
+  010101       010101  
+0101010101   0101010101
+10101010101 10101010101
+01010101010101010101010
+ 101010101010101010101 
+  0101010101010101010  
+    101010101010101    
+      01010101010      
+        1010101        
+          010          
+           1           
+    </pre>
+  </div>
+
+  <!-- حاوية الصور والرسالة في المنتصف -->
+  <div id="container">
+    <div class="heart-grid">
+      <img src="1.jpg" class="p1" alt="">
+      <img src="2.jpg" class="p2" alt="">
+      <img src="3.jpg" class="p3" alt="">
+      <img src="4.jpg" class="p4" alt="">
+      <img src="5.jpg" class="p5" alt="">
+      <img src="6.jpg" class="p6" alt="">
+      <img src="7.jpg" class="p7" alt="">
+      <img src="8.jpg" class="p8" alt="">
+      <img src="9.jpg" class="p9" alt="">
+      <img src="10.jpg" class="p10" alt="">
+      <img src="11.jpg" class="p11" alt="">
+    </div>
+    
+    <div class="center-message">
+      <p>عارف اني مش اقرب حد ليكي بس بحاول اعمل ده وبحاول اشوفك فرحانه اجمل واجدع واقمر واحده شوفتها كدا كدا ❤️</p>
+    </div>
+  </div>
+
+  <script>
+    const startScreen = document.getElementById('start-screen');
+    const btn = document.getElementById('music-btn');
+    const music = document.getElementById('bg-music');
+    const countdownBox = document.getElementById('countdown-box');
+    const matrixHeartBox = document.getElementById('matrix-heart-box');
+    const containerEl = document.getElementById('container');
+
+    btn.addEventListener('click', () => {
+      music.play();
+      startScreen.style.display = 'none';
+      countdownBox.style.display = 'block';
+
+      // تسلسل العد التنازلي رقم رقم (3 -> 2 -> 1)
+      let count = 3;
+      countdownBox.textContent = count;
+
+      const countdownInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          countdownBox.textContent = count;
+        } else {
+          clearInterval(countdownInterval);
+          countdownBox.style.display = 'none';
+          
+          // بعد ما العد يخلص، يظهر قلب الأرقام لمدة ثانيتين ونص
+          matrixHeartBox.style.display = 'block';
+
+          setTimeout(() => {
+            matrixHeartBox.style.display = 'none';
+            // وبعدين تفتح شاشة الصور والرسالة
+            containerEl.style.display = 'block';
+          }, 2500);
+        }
+      }, 1000);
+    });
+
+    // خلفية الماتريكس
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = '10LOVE❤️';
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ff1a75';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(draw, 35);
+  </script>
+</body>
+</html>
